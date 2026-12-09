@@ -22,12 +22,13 @@ export const RegistrationSuccess = ({ userName, userEmail }: RegistrationSuccess
             </div>
 
             <h3 className="text-lg font-bold text-gray-800 mb-2">
-                Acelere sua Ativação ⚡
+                ACELERE SUA ATUALIZAÇÃO ⚡
             </h3>
 
             <p className="text-sm text-gray-600 mb-6 leading-relaxed">
-                Assim que você clicar em <span className="font-semibold text-gray-800">"Finalizar Cadastro"</span>,
-                avise nosso time pelo WhatsApp para priorizarmos sua análise.
+                Após enviar / excluir / reorganizar suas fotos e vídeos - clique em{' '}
+                <span className="font-semibold text-gray-800">SALVAR ALTERAÇÕES</span> e em seguida clique no Botão{' '}
+                <span className="font-semibold text-gray-800">AVISAR NO WHATSAPP</span>.
             </p>
 
             <div className="space-y-4">

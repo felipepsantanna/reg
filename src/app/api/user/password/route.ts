@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import bcrypt from 'bcryptjs';
 import pool from '@/lib/db';
 import { getAuthenticatedUser } from '@/lib/auth-user';
+import { touchUserUpdatedAt } from '@/lib/db-operations';
 
 export async function POST(request: NextRequest) {
     try {
@@ -37,6 +38,10 @@ export async function POST(request: NextRequest) {
             'UPDATE users SET password = ?, updated_at = CURRENT_TIMESTAMP WHERE id = ?',
             [hashedPassword, session.userId]
         );
+
+        if (!session.isAdmin) {
+            await touchUserUpdatedAt(session.userId);
+        }
 
         return NextResponse.json({
             success: true,

@@ -13,7 +13,7 @@ import {
 import { arrayMove, SortableContext, rectSortingStrategy, useSortable } from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';
 import { MediaItem } from '@/types/MediaItem';
-import { FaVideo, FaTrash, FaCheck, FaCheckSquare } from 'react-icons/fa';
+import { FaVideo, FaTrash, FaCheck, FaCheckSquare, FaExclamationTriangle } from 'react-icons/fa';
 import { uploadToBunnyCDN } from '@/lib/uploadBunny';
 import { toast } from 'sonner';
 
@@ -197,6 +197,32 @@ export const VideosTab = ({ initialVideos, viewAs }: { initialVideos: MediaItem[
 
     return (
         <div className="bg-white p-6 rounded-3xl shadow-sm border border-gray-100 relative">
+            <div className="mb-6 p-4 rounded-2xl bg-amber-50/80 border border-amber-200/80 flex items-start gap-3">
+                <FaExclamationTriangle className="text-amber-500 shrink-0 mt-0.5" size={16} />
+                <div className="text-sm text-gray-700 leading-relaxed">
+                    <p className="text-xs font-black uppercase tracking-wider text-amber-700 mb-1">
+                        Mensagem da Administração
+                    </p>
+                    <p>
+                        <strong className="text-gray-800">Importante:</strong> ao fazer qualquer modificação (adicionar, excluir, alterar a posição da foto/vídeo), retorne para a aba{' '}
+                        <strong className="text-gray-800">PERFIL</strong>, clique em{' '}
+                        <strong className="text-gray-800">SALVAR ALTERAÇÕES</strong> e em seguida clique no{' '}
+                        <strong className="text-gray-800">BOTÃO DO WHATSAPP</strong> para avisar ao Suporte.
+                    </p>
+                    <p className="mt-2">
+                        <strong className="text-gray-800">Atenção:</strong> É facultado a administração do site excluir sem prévio aviso fotos / vídeos que estejam em desacordo com a{' '}
+                        <a
+                            href="https://www.capitalsexy.com.br/anunciar-acompanhantes#"
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="font-semibold text-indigo-600 hover:text-indigo-700 underline"
+                        >
+                            Política de Anúncios
+                        </a>.
+                    </p>
+                </div>
+            </div>
+
             <div className="flex flex-wrap justify-between items-center gap-3 mb-6">
                 <div className="flex items-center gap-3">
                     <h2 className="text-xl font-black text-gray-800">Meus Vídeos</h2>

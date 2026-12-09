@@ -40,32 +40,75 @@ export async function GET(request: Request) {
             return NextResponse.json(admins);
         }
 
-        const [users] = await pool.execute<UserRow[]>(`
-             SELECT 
-                u.id,
-                u.email,
-                u.role,
-                u.status as user_status,
-                u.created_at,
-                u.updated_at,
-                p.nome,
-                p.telefone,
-                p.local_atendimento,
-                p.sexo,
-                p.descricao,
-                p.status,
-                COUNT(DISTINCT CASE WHEN m.deleted_at IS NULL THEN m.id ELSE NULL END) as media_count,
-                SUM(CASE WHEN m.type = 'image' AND m.deleted_at IS NULL THEN 1 ELSE 0 END) as photo_count,
-                SUM(CASE WHEN m.type = 'video' AND m.deleted_at IS NULL THEN 1 ELSE 0 END) as video_count,
-                a.updates
-            FROM users u
-            LEFT JOIN user_profiles p ON u.id = p.user_id
-            LEFT JOIN media m ON u.id = m.user_id
-            LEFT JOIN (SELECT COUNT(*) updates, userid from audit_logs group by userid) a on a.userid = u.id
-            where u.role = 'anunciante'
-            GROUP BY u.id, p.id
-            ORDER BY u.updated_at DESC;
-        `);
+        let users: UserRow[];
+        try {
+            const [rows] = await pool.execute<UserRow[]>(`
+                SELECT 
+                    u.id,
+                    u.email,
+                    u.role,
+                    u.status as user_status,
+                    u.created_at,
+                    u.updated_at,
+                    u.user_updated_at,
+                    COALESCE(u.user_updated_at, u.created_at) as last_updated_at,
+                    p.nome,
+                    p.id_anuncio,
+                    p.telefone,
+                    p.local_atendimento,
+                    p.sexo,
+                    p.descricao,
+                    p.status,
+                    COUNT(DISTINCT CASE WHEN m.deleted_at IS NULL THEN m.id ELSE NULL END) as media_count,
+                    SUM(CASE WHEN m.type = 'image' AND m.deleted_at IS NULL THEN 1 ELSE 0 END) as photo_count,
+                    SUM(CASE WHEN m.type = 'video' AND m.deleted_at IS NULL THEN 1 ELSE 0 END) as video_count,
+                    a.updates
+                FROM users u
+                LEFT JOIN user_profiles p ON u.id = p.user_id
+                LEFT JOIN media m ON u.id = m.user_id
+                LEFT JOIN (SELECT COUNT(*) updates, userid from audit_logs group by userid) a on a.userid = u.id
+                where u.role = 'anunciante'
+                GROUP BY u.id, p.id
+                ORDER BY COALESCE(u.user_updated_at, u.created_at) DESC;
+            `);
+            users = rows;
+        } catch (err: any) {
+            const errMsg = String(err?.message || '');
+            if ((err?.code === 'ER_BAD_FIELD_ERROR' || err?.errno === 1054) && (errMsg.includes('user_updated_at') || errMsg.includes('id_anuncio'))) {
+                const [rows] = await pool.execute<UserRow[]>(`
+                    SELECT 
+                        u.id,
+                        u.email,
+                        u.role,
+                        u.status as user_status,
+                        u.created_at,
+                        u.updated_at,
+                        u.updated_at as user_updated_at,
+                        u.updated_at as last_updated_at,
+                        p.nome,
+                        NULL as id_anuncio,
+                        p.telefone,
+                        p.local_atendimento,
+                        p.sexo,
+                        p.descricao,
+                        p.status,
+                        COUNT(DISTINCT CASE WHEN m.deleted_at IS NULL THEN m.id ELSE NULL END) as media_count,
+                        SUM(CASE WHEN m.type = 'image' AND m.deleted_at IS NULL THEN 1 ELSE 0 END) as photo_count,
+                        SUM(CASE WHEN m.type = 'video' AND m.deleted_at IS NULL THEN 1 ELSE 0 END) as video_count,
+                        a.updates
+                    FROM users u
+                    LEFT JOIN user_profiles p ON u.id = p.user_id
+                    LEFT JOIN media m ON u.id = m.user_id
+                    LEFT JOIN (SELECT COUNT(*) updates, userid from audit_logs group by userid) a on a.userid = u.id
+                    where u.role = 'anunciante'
+                    GROUP BY u.id, p.id
+                    ORDER BY u.updated_at DESC;
+                `);
+                users = rows;
+            } else {
+                throw err;
+            }
+        }
 
         return NextResponse.json(users);
     } catch (error) {

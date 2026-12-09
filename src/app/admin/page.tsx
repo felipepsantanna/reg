@@ -21,13 +21,30 @@ import { toast, Toaster } from 'sonner';
 interface User {
     id: number;
     nome: string;
+    id_anuncio?: string | null;
     email: string;
     telefone: string;
     user_status: string;
+    created_at?: string;
     updated_at: string;
+    user_updated_at?: string | null;
+    last_updated_at?: string | null;
     status: 'pending' | 'approved' | 'rejected';
     photo_count: number;
     video_count: number;
+}
+
+function formatDateTime(value?: string | null): string {
+    if (!value) return '-';
+    const date = new Date(value);
+    if (isNaN(date.getTime())) return '-';
+    return date.toLocaleString('pt-BR', {
+        day: '2-digit',
+        month: '2-digit',
+        year: 'numeric',
+        hour: '2-digit',
+        minute: '2-digit',
+    });
 }
 
 interface AdminUser {
@@ -250,7 +267,12 @@ export default function AdminPage() {
     };
 
     const filtrados = users.filter(u => {
-        const matchBusca = u.nome?.toLowerCase().includes(busca.toLowerCase()) || u.email.toLowerCase().includes(busca.toLowerCase());
+        const termo = busca.trim().toLowerCase();
+        const matchBusca =
+            !termo ||
+            u.nome?.toLowerCase().includes(termo) ||
+            u.email.toLowerCase().includes(termo) ||
+            String(u.id_anuncio || '').toLowerCase().includes(termo);
         const matchStatus = filtroStatus === 'todos' || u.user_status === filtroStatus;
         return matchBusca && matchStatus;
     });
@@ -327,7 +349,7 @@ export default function AdminPage() {
                 <div className="flex flex-col sm:flex-row gap-3 mb-8">
                     <input
                         type="text"
-                        placeholder={tab === 'anunciantes' ? "Buscar por nome ou e-mail..." : "Buscar por e-mail..."}
+                        placeholder={tab === 'anunciantes' ? "Buscar por nome, e-mail ou ID de anúncio..." : "Buscar por e-mail..."}
                         className="flex-1 bg-slate-50 border border-slate-200 rounded-xl px-4 py-2 text-sm focus:outline-none focus:ring-1 focus:ring-slate-400 transition-all text-slate-600 placeholder:text-slate-300"
                         value={busca}
                         onChange={e => setBusca(e.target.value)}
@@ -352,6 +374,7 @@ export default function AdminPage() {
                                     <th className="px-6 py-4">Usuário</th>
                                     <th className="px-6 py-4 hidden md:table-cell">Mídias</th>
                                     <th className="px-6 py-4 hidden md:table-cell">Status</th>
+                                    <th className="px-6 py-4 hidden md:table-cell">Atualizado em</th>
                                     <th className="px-6 py-4 text-right">Ações</th>
                                 </tr>
                             </thead>
@@ -365,7 +388,14 @@ export default function AdminPage() {
                                         </td>
 
                                         <td className="px-6 py-4">
-                                            <div className="text-sm font-medium text-slate-700">{user.nome}</div>
+                                            <div className="flex items-center gap-2 flex-wrap">
+                                                <span className="text-sm font-medium text-slate-700">{user.nome}</span>
+                                                {user.id_anuncio && (
+                                                    <span className="text-[10px] font-bold px-2 py-0.5 rounded-md bg-indigo-50 text-indigo-600 tracking-tight">
+                                                        ID: {user.id_anuncio}
+                                                    </span>
+                                                )}
+                                            </div>
                                             <div className="text-[11px] text-slate-400 truncate max-w-[140px]">{user.email}</div>
                                         </td>
 
@@ -388,6 +418,10 @@ export default function AdminPage() {
                                                 }`}>
                                                 {user.status === 'approved' ? 'Aprovado' : user.status === 'rejected' ? 'Reprovado' : 'Pendente'}
                                             </span>
+                                        </td>
+
+                                        <td className="px-6 py-4 hidden md:table-cell text-xs text-slate-400 whitespace-nowrap">
+                                            {formatDateTime(user.user_updated_at)}
                                         </td>
 
                                         <td className="px-6 py-4">
@@ -415,7 +449,7 @@ export default function AdminPage() {
                                 ))}
                                 {filtrados.length === 0 && (
                                     <tr>
-                                        <td colSpan={5} className="px-6 py-8 text-center text-sm text-slate-400">
+                                        <td colSpan={6} className="px-6 py-8 text-center text-sm text-slate-400">
                                             Nenhum anunciante encontrado.
                                         </td>
                                     </tr>

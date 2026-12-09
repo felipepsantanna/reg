@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { getMediaByIds, deleteMediaByIds } from '@/lib/db-operations';
+import { getMediaByIds, deleteMediaByIds, touchUserUpdatedAt } from '@/lib/db-operations';
 import { getAuthenticatedUser } from '@/lib/auth-user';
 
 export async function POST(request: NextRequest) {
@@ -103,6 +103,9 @@ export async function POST(request: NextRequest) {
         // Remoção definitiva no banco de dados
         const authorizedIds = authorizedMedia.map((m: any) => Number(m.id));
         await deleteMediaByIds(authorizedIds, session.isAdmin ? undefined : session.userId);
+        if (!session.isAdmin) {
+            await touchUserUpdatedAt(session.userId);
+        }
 
         return NextResponse.json({
             success: true,

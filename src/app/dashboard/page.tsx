@@ -9,7 +9,7 @@ import { SecurityTab } from '@/components/dashboard/SecurityTab';
 import { RegistrationSuccess } from '@/components/RegistrationSuccess';
 import { UserProfileData } from '@/types/UserProfileData';
 import { MediaItem } from '@/types/MediaItem';
-import { FaSignOutAlt, FaGem, FaArrowLeft } from 'react-icons/fa';
+import { FaSignOutAlt, FaGem, FaArrowLeft, FaExclamationTriangle } from 'react-icons/fa';
 import { toast, Toaster } from 'sonner';
 
 function DashboardContent() {
@@ -20,7 +20,7 @@ function DashboardContent() {
 
     const [activeTab, setActiveTab] = useState<'profile' | 'photos' | 'videos' | 'security'>('profile');
     const [userData, setUserData] = useState<UserProfileData>({
-        nome: '', sexo: '', classe_especial: 'nao', idade: '', telefone: '', descricao: '', email: '',
+        nome: '', sexo: '', id_anuncio: '', classe_especial: 'nao', idade: '', telefone: '', descricao: '', email: '',
         photos: [], videos: []
     });
     const [loading, setLoading] = useState(true);
@@ -39,7 +39,8 @@ function DashboardContent() {
                 const allMedia: MediaItem[] = mediaJson.media || [];
 
                 setUserData({
-                    ...(profileJson.data || { nome: '', sexo: '', classe_especial: 'nao', idade: '' }),
+                    ...(profileJson.data || { nome: '', sexo: '', id_anuncio: '', classe_especial: 'nao', idade: '' }),
+                    id_anuncio: profileJson.data?.id_anuncio || '',
                     classe_especial: profileJson.data?.classe_especial || 'nao',
                     photos: allMedia.filter(m => m.type === 'image').sort((a, b) => (Number(a.position) || 0) - (Number(b.position) || 0)),
                     videos: allMedia.filter(m => m.type === 'video').sort((a, b) => (Number(a.position) || 0) - (Number(b.position) || 0))
@@ -89,6 +90,7 @@ function DashboardContent() {
                     nome: userData.nome,
                     idade: userData.idade || '',
                     sexo: userData.sexo,
+                    id_anuncio: userData.id_anuncio || '',
                     classe_especial: userData.classe_especial || 'nao',
                     telefone: userData.telefone,
                     descricao: userData.descricao,
@@ -97,6 +99,11 @@ function DashboardContent() {
             });
             const data = await res.json();
             if (res.ok) {
+                setUserData(prev => ({
+                    ...prev,
+                    created_at: data.created_at ?? prev.created_at,
+                    user_updated_at: data.user_updated_at !== undefined ? data.user_updated_at : prev.user_updated_at,
+                }));
                 toast.success('Perfil atualizado com sucesso!', { id: toastId });
             } else {
                 toast.error(data.message || 'Erro ao atualizar perfil', { id: toastId });
@@ -173,7 +180,7 @@ function DashboardContent() {
             <main className={`flex-1 ${viewAs ? 'pt-32' : 'pt-24'} pb-12 px-4 md:px-8`}>
                 <div className="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-3 gap-8">
                     <div className="lg:col-span-2 space-y-6">
-                        <div className={activeTab === 'profile' ? 'block' : 'hidden'}>
+                        <div className={activeTab === 'profile' ? 'block space-y-6' : 'hidden'}>
                             <ProfileTab
                                 data={userData}
                                 onChange={(e) => setUserData({ ...userData, [e.target.name]: e.target.value })}
@@ -181,6 +188,26 @@ function DashboardContent() {
                                 loading={saveLoading}
                                 viewAs={viewAs}
                             />
+
+                            <div className="bg-red-50/90 p-6 rounded-3xl shadow-sm border border-red-200">
+                                <div className="flex items-start gap-3">
+                                    <FaExclamationTriangle className="text-red-600 shrink-0 mt-1" size={18} />
+                                    <div className="space-y-2 text-sm text-red-900 leading-relaxed">
+                                        <h3 className="text-sm font-black uppercase tracking-wider text-red-700">
+                                            ALERTA DE GOLPE
+                                        </h3>
+                                        <p className="font-bold text-red-800">
+                                            Não caiam no GOLPE DA DENÚNCIA DE PERFIL!!!
+                                        </p>
+                                        <p>
+                                            O site CapitalSexy <strong>NÃO SOLICITA</strong> vídeo ou prints de mensagens de clientes. Não envie print ou vídeos dos números do clientes a ninguém. Trata-se de golpe - bloqueiem imediatamente.
+                                        </p>
+                                        <p className="font-bold text-red-800">
+                                            Fique alerta!
+                                        </p>
+                                    </div>
+                                </div>
+                            </div>
                         </div>
                         <div className={activeTab === 'photos' ? 'block' : 'hidden'}>
                             <PhotosTab initialPhotos={userData.photos} viewAs={viewAs} />
