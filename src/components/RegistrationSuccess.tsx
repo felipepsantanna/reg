@@ -7,7 +7,8 @@ interface RegistrationSuccessProps {
 }
 
 export const RegistrationSuccess = ({ userName, userEmail }: RegistrationSuccessProps) => {
-    const phoneNumber = "556183049971"; // Recomendo usar env: process.env.NEXT_PUBLIC_WHATSAPP
+    //const phoneNumber = "556183049971"; // Recomendo usar env: process.env.NEXT_PUBLIC_WHATSAPP
+    const phoneNumber = "5561983180029"; // Recomendo usar env: process.env.NEXT_PUBLIC_WHATSAPP
     const emailInfo = userEmail ? ` | Email: ${userEmail}` : '';
     const message = `Olá! Estou finalizando meu cadastro agora e gostaria de agilizar minha aprovação. User: ${userName}${emailInfo}`;
     const whatsappUrl = `https://wa.me/${phoneNumber}?text=${encodeURIComponent(message)}`;
