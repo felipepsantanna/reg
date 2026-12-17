@@ -6,6 +6,7 @@ import { ProfileTab } from '@/components/dashboard/ProfileTab';
 import { PhotosTab } from '@/components/dashboard/PhotosTab';
 import { VideosTab } from '@/components/dashboard/VideosTab';
 import { SecurityTab } from '@/components/dashboard/SecurityTab';
+import { MobileActionBar } from '@/components/dashboard/MobileActionBar';
 import { RegistrationSuccess } from '@/components/RegistrationSuccess';
 import { UserProfileData } from '@/types/UserProfileData';
 import { MediaItem } from '@/types/MediaItem';
@@ -26,6 +27,8 @@ function DashboardContent() {
     const [loading, setLoading] = useState(true);
     const [saveLoading, setSaveLoading] = useState(false);
     const [logoutLoading, setLogoutLoading] = useState(false);
+    const [photosSelectionMode, setPhotosSelectionMode] = useState(false);
+    const [videosSelectionMode, setVideosSelectionMode] = useState(false);
 
     useEffect(() => {
         async function fetchDashboardData() {
@@ -78,8 +81,13 @@ function DashboardContent() {
         }
     };
 
-    const handleSaveProfile = async (e: React.FormEvent) => {
-        e.preventDefault();
+    const handleSaveProfile = async (e?: React.FormEvent) => {
+        e?.preventDefault();
+        if (!userData.nome?.trim() || !userData.sexo) {
+            setActiveTab('profile');
+            toast.error('Preencha Nome de Anúncio e Gênero na aba Perfil antes de salvar.');
+            return;
+        }
         setSaveLoading(true);
         const toastId = toast.loading('Salvando alterações...');
         try {
@@ -122,9 +130,14 @@ function DashboardContent() {
         </div>
     );
 
+    const isMediaSelectionActive =
+        (activeTab === 'photos' && photosSelectionMode) ||
+        (activeTab === 'videos' && videosSelectionMode);
+    const showMobileActionBar = activeTab !== 'security' && !isMediaSelectionActive;
+
     return (
         <div className="min-h-screen bg-[#F8FAFC] flex flex-col">
-            <Toaster position="bottom-center" richColors />
+            <Toaster position="bottom-center" richColors mobileOffset={{ bottom: showMobileActionBar ? 84 : 16 }} />
             {viewAs && (
                 <div className="bg-indigo-900 text-white text-xs py-2 px-4 fixed top-0 left-0 right-0 z-[60] shadow-sm">
                     <div className="max-w-7xl mx-auto flex items-center justify-between gap-4">
@@ -147,10 +160,10 @@ function DashboardContent() {
                 </div>
             )}
 
-            <header className={`fixed ${viewAs ? 'top-8' : 'top-0'} left-0 right-0 h-20 bg-white border-b border-gray-100 z-50 px-4 md:px-8 shadow-sm transition-all`}>
-                <div className="max-w-7xl mx-auto h-full flex items-center justify-between gap-4">
+            <header className={`fixed ${viewAs ? 'top-8' : 'top-0'} left-0 right-0 h-20 bg-white border-b border-gray-100 z-50 px-2.5 sm:px-4 md:px-8 shadow-sm transition-all`}>
+                <div className="max-w-7xl mx-auto h-full flex items-center justify-between gap-1.5 sm:gap-4">
                     <div className="flex items-center gap-2 shrink-0">
-                        <div className="bg-indigo-600 p-2 rounded-lg text-white">
+                        <div className="bg-indigo-600 p-1.5 sm:p-2 rounded-lg text-white">
                             <FaGem size={18} />
                         </div>
                         <h1 className="text-lg font-black text-gray-800 tracking-tighter uppercase hidden sm:block">
@@ -158,7 +171,7 @@ function DashboardContent() {
                         </h1>
                     </div>
 
-                    <nav className="flex items-center gap-1 bg-gray-100/80 p-1 rounded-2xl">
+                    <nav className="flex items-center gap-0.5 sm:gap-1 bg-gray-100/80 p-0.5 sm:p-1 rounded-xl sm:rounded-2xl min-w-0 overflow-x-auto">
                         <TabButton label="Perfil" active={activeTab === 'profile'} onClick={() => setActiveTab('profile')} />
                         <TabButton label="Fotos" active={activeTab === 'photos'} onClick={() => setActiveTab('photos')} />
                         <TabButton label="Vídeos" active={activeTab === 'videos'} onClick={() => setActiveTab('videos')} />
@@ -168,7 +181,7 @@ function DashboardContent() {
                     <button
                         onClick={handleLogout}
                         disabled={logoutLoading}
-                        className="flex items-center gap-2 px-3 py-2 rounded-xl text-gray-500 hover:text-red-600 bg-gray-100 hover:bg-red-50 border border-transparent hover:border-red-100 font-bold text-sm transition-all shrink-0 disabled:opacity-50"
+                        className="flex items-center gap-2 px-2.5 sm:px-3 py-2 rounded-xl text-gray-500 hover:text-red-600 bg-gray-100 hover:bg-red-50 border border-transparent hover:border-red-100 font-bold text-sm transition-all shrink-0 disabled:opacity-50"
                         title={viewAs ? 'Voltar ao painel administrativo' : 'Sair da conta'}
                     >
                         {viewAs ? <FaArrowLeft size={14} /> : <FaSignOutAlt size={14} />}
@@ -177,7 +190,7 @@ function DashboardContent() {
                 </div>
             </header>
 
-            <main className={`flex-1 ${viewAs ? 'pt-32' : 'pt-24'} pb-12 px-4 md:px-8`}>
+            <main className={`flex-1 ${viewAs ? 'pt-32' : 'pt-24'} ${showMobileActionBar ? 'pb-28 lg:pb-12' : 'pb-12'} px-4 md:px-8`}>
                 <div className="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-3 gap-8">
                     <div className="lg:col-span-2 space-y-6">
                         <div className={activeTab === 'profile' ? 'block space-y-6' : 'hidden'}>
@@ -210,10 +223,18 @@ function DashboardContent() {
                             </div>
                         </div>
                         <div className={activeTab === 'photos' ? 'block' : 'hidden'}>
-                            <PhotosTab initialPhotos={userData.photos} viewAs={viewAs} />
+                            <PhotosTab
+                                initialPhotos={userData.photos}
+                                viewAs={viewAs}
+                                onSelectionModeChange={setPhotosSelectionMode}
+                            />
                         </div>
                         <div className={activeTab === 'videos' ? 'block' : 'hidden'}>
-                            <VideosTab initialVideos={userData.videos} viewAs={viewAs} />
+                            <VideosTab
+                                initialVideos={userData.videos}
+                                viewAs={viewAs}
+                                onSelectionModeChange={setVideosSelectionMode}
+                            />
                         </div>
                         <div className={activeTab === 'security' ? 'block' : 'hidden'}>
                             <SecurityTab viewAs={viewAs} />
@@ -230,6 +251,15 @@ function DashboardContent() {
                     </aside>
                 </div>
             </main>
+
+            {showMobileActionBar && (
+                <MobileActionBar
+                    onSave={() => handleSaveProfile()}
+                    saveLoading={saveLoading}
+                    userName={userData.nome || 'Anunciante'}
+                    userEmail={userData.email}
+                />
+            )}
         </div>
     );
 }
@@ -250,7 +280,7 @@ function TabButton({ label, active, onClick }: { label: string, active: boolean,
     return (
         <button
             onClick={onClick}
-            className={`px-5 py-2.5 rounded-xl font-bold transition-all text-sm whitespace-nowrap ${active ? 'bg-white text-indigo-600 shadow-sm' : 'text-gray-500 hover:text-gray-700'
+            className={`px-2.5 py-2 sm:px-5 sm:py-2.5 rounded-lg sm:rounded-xl font-bold transition-all text-xs sm:text-sm whitespace-nowrap shrink-0 ${active ? 'bg-white text-indigo-600 shadow-sm' : 'text-gray-500 hover:text-gray-700'
                 }`}
         >
             {label}

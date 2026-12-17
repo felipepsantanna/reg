@@ -9,7 +9,15 @@ import { FaCloudUploadAlt, FaTrash, FaExclamationTriangle, FaCheck, FaCheckSquar
 import { toast } from 'sonner';
 import imageCompression from 'browser-image-compression';
 
-export const PhotosTab = ({ initialPhotos, viewAs }: { initialPhotos: MediaItem[]; viewAs?: string | null }) => {
+export const PhotosTab = ({
+    initialPhotos,
+    viewAs,
+    onSelectionModeChange,
+}: {
+    initialPhotos: MediaItem[];
+    viewAs?: string | null;
+    onSelectionModeChange?: (active: boolean) => void;
+}) => {
     const [photos, setPhotos] = useState<MediaItem[]>(initialPhotos || []);
     const [uploading, setUploading] = useState(false);
     const [uploadingCount, setUploadingCount] = useState(0);
@@ -40,6 +48,10 @@ export const PhotosTab = ({ initialPhotos, viewAs }: { initialPhotos: MediaItem[
             setSelectedIds(new Set());
         }
     }, [photos.length, isSelectionMode]);
+
+    useEffect(() => {
+        onSelectionModeChange?.(isSelectionMode);
+    }, [isSelectionMode, onSelectionModeChange]);
 
     const handleUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
         const files = e.target.files;
