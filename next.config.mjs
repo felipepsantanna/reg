@@ -18,7 +18,21 @@ const nextConfig = {
     serverActions: {
       bodySizeLimit: '30mb',
     },
-  }
+  },
+
+  async headers() {
+    return [
+      {
+        source: '/:path*',
+        headers: [
+          {
+            key: 'X-Robots-Tag',
+            value: 'noindex, nofollow',
+          },
+        ],
+      },
+    ];
+  },
 
   // Nota: 'swcMinify' foi removido pois agora é o padrão obrigatório do Next.js
 };

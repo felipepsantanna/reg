@@ -1,13 +1,22 @@
 import './globals.css';
+import type { Metadata } from 'next';
 import { Inter } from 'next/font/google';
 
 const inter = Inter({ subsets: ['latin'] });
 
-export const metadata = {
+export const metadata: Metadata = {
     title: 'Registro',
     description: 'Sistema de registro',
     icons: {
         icon: '/favicon.ico',
+    },
+    robots: {
+        index: false,
+        follow: false,
+        googleBot: {
+            index: false,
+            follow: false,
+        },
     },
 };
 
