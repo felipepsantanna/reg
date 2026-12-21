@@ -1,6 +1,7 @@
 'use client';
 
 import { useState, useRef, useEffect } from 'react';
+import Link from 'next/link';
 import {
     DndContext,
     closestCenter,
@@ -216,8 +217,7 @@ export const VideosTab = ({
                         Mensagem da Administração
                     </p>
                     <p>
-                        <strong className="text-gray-800">Importante:</strong> ao fazer qualquer modificação (adicionar, excluir, alterar a posição da foto/vídeo), retorne para a aba{' '}
-                        <strong className="text-gray-800">PERFIL</strong>, clique em{' '}
+                        <strong className="text-gray-800">Importante:</strong> ao fazer qualquer modificação (adicionar, excluir, alterar a posição da foto/vídeo), clique em{' '}
                         <strong className="text-gray-800">SALVAR ALTERAÇÕES</strong> e em seguida clique no{' '}
                         <strong className="text-gray-800">BOTÃO DO WHATSAPP</strong> para avisar ao Suporte.
                     </p>
@@ -231,6 +231,18 @@ export const VideosTab = ({
                         >
                             Política de Anúncios
                         </a>.
+                    </p>
+                    <p className="mt-2">
+                        <strong className="text-gray-800">Fotos e Vídeos gerados por IA:</strong> em fase de tolerância.{' '}
+                        <Link
+                            href="/midias-geradas-por-ia"
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="font-semibold text-indigo-600 hover:text-indigo-700 underline"
+                        >
+                            CLIQUE AQUI
+                        </Link>{' '}
+                        e saiba o que ainda é permitido.
                     </p>
                 </div>
             </div>

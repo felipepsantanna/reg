@@ -194,14 +194,6 @@ function DashboardContent() {
                 <div className="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-3 gap-8">
                     <div className="lg:col-span-2 space-y-6">
                         <div className={activeTab === 'profile' ? 'block space-y-6' : 'hidden'}>
-                            <ProfileTab
-                                data={userData}
-                                onChange={(e) => setUserData({ ...userData, [e.target.name]: e.target.value })}
-                                onSave={handleSaveProfile}
-                                loading={saveLoading}
-                                viewAs={viewAs}
-                            />
-
                             <div className="bg-red-50/90 p-6 rounded-3xl shadow-sm border border-red-200">
                                 <div className="flex items-start gap-3">
                                     <FaExclamationTriangle className="text-red-600 shrink-0 mt-1" size={18} />
@@ -221,6 +213,14 @@ function DashboardContent() {
                                     </div>
                                 </div>
                             </div>
+
+                            <ProfileTab
+                                data={userData}
+                                onChange={(e) => setUserData({ ...userData, [e.target.name]: e.target.value })}
+                                onSave={handleSaveProfile}
+                                loading={saveLoading}
+                                viewAs={viewAs}
+                            />
                         </div>
                         <div className={activeTab === 'photos' ? 'block' : 'hidden'}>
                             <PhotosTab
@@ -241,7 +241,7 @@ function DashboardContent() {
                         </div>
                     </div>
 
-                    <aside className="lg:col-span-1">
+                    <aside className="hidden lg:block lg:col-span-1">
                         <div className="sticky top-24">
                             <RegistrationSuccess
                                 userName={userData.nome || 'Anunciante'}

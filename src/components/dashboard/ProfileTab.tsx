@@ -61,9 +61,6 @@ export const ProfileTab = ({ data, onChange, onSave, loading, viewAs }: ProfileT
 
             <div>
                 <label className="text-xs font-black uppercase tracking-wider text-gray-400 ml-1 block">ID de Anúncio</label>
-                <p className="text-xs font-medium uppercase tracking-wide text-gray-500 ml-1 mt-0.5 mb-1">
-                    Somente administração do site
-                </p>
                 <input
                     name="id_anuncio"
                     placeholder={viewAs ? 'Informe o ID de anúncio' : 'Editável somente pela administração'}
@@ -76,10 +73,7 @@ export const ProfileTab = ({ data, onChange, onSave, loading, viewAs }: ProfileT
 
             <div>
                 <label className="text-xs font-black uppercase tracking-wider text-gray-400 ml-1 block">Classe Especial</label>
-                <p className="text-xs font-medium uppercase tracking-wide text-gray-500 ml-1 mt-0.5 mb-2">
-                    Terapeutas e outras categorias (somente administração do site - não marcar)
-                </p>
-                <div className={`inline-flex items-center gap-6 px-5 py-4 bg-gray-50 rounded-2xl border border-transparent ${!viewAs ? 'opacity-70 cursor-not-allowed' : ''}`}>
+                <div className={`inline-flex items-center gap-6 px-5 py-4 bg-gray-50 rounded-2xl mt-1 border border-transparent ${!viewAs ? 'opacity-70 cursor-not-allowed' : ''}`}>
                     <label className={`inline-flex items-center gap-2 ${viewAs ? 'cursor-pointer' : 'cursor-not-allowed'}`}>
                         <input
                             type="radio"

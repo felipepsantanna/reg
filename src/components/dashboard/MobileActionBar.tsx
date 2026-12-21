@@ -37,7 +37,7 @@ export const MobileActionBar = ({
                     className="flex items-center justify-center gap-1.5 bg-[#25D366] hover:bg-[#128C7E] text-white font-black text-xs uppercase tracking-tight py-3.5 px-3 rounded-xl shadow-sm active:scale-[0.98] transition-all text-center leading-tight"
                 >
                     <FaWhatsapp size={18} className="shrink-0" />
-                    <span>AVISAR NO WHATSAPP</span>
+                    <span>AVISAR SUPORTE</span>
                 </a>
             </div>
         </div>
