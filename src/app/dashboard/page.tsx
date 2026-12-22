@@ -197,18 +197,13 @@ function DashboardContent() {
                             <div className="bg-red-50/90 p-6 rounded-3xl shadow-sm border border-red-200">
                                 <div className="flex items-start gap-3">
                                     <FaExclamationTriangle className="text-red-600 shrink-0 mt-1" size={18} />
-                                    <div className="space-y-2 text-sm text-red-900 leading-relaxed">
+                                    <div className="space-y-1.5 text-sm text-red-900 leading-relaxed">
                                         <h3 className="text-sm font-black uppercase tracking-wider text-red-700">
                                             ALERTA DE GOLPE
                                         </h3>
-                                        <p className="font-bold text-red-800">
-                                            Não caiam no GOLPE DA DENÚNCIA DE PERFIL!!!
-                                        </p>
                                         <p>
-                                            O site CapitalSexy <strong>NÃO SOLICITA</strong> vídeo ou prints de mensagens de clientes. Não envie print ou vídeos dos números do clientes a ninguém. Trata-se de golpe - bloqueiem imediatamente.
-                                        </p>
-                                        <p className="font-bold text-red-800">
-                                            Fique alerta!
+                                            <strong className="text-red-800">Não caiam no GOLPE DA DENÚNCIA DE PERFIL!!!</strong>{' '}
+                                            <strong>NÃO SOLICITAMOS</strong> vídeo ou prints de mensagens de clientes. Não envie a ninguém. Trata-se de golpe - bloqueiem imediatamente.
                                         </p>
                                     </div>
                                 </div>
