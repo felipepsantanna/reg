@@ -119,17 +119,17 @@ export async function POST(request: Request) {
       const videoLabel = videoCount === 1 ? 'vídeo' : 'vídeos';
 
       content += `<div class="custom">
-	<p style="text-align: center;"><span style="font-size: 9pt; color: #e3e3e3;"><em>
+	<p style="text-align: center;"><span style="display:inline-flex;align-items:center;gap:8px;font-size: 9pt; color: #FF9900;">
   <span style="display:inline-flex;align-items:center;gap:5px;">
     <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
     ${photoCount} ${photoLabel}
   </span>
-  <span aria-hidden="true">|</span>
+  <span style="display:inline-flex;align-items:center;" aria-hidden="true">|</span>
   <span style="display:inline-flex;align-items:center;gap:5px;">
     <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z"/></svg>
     ${videoCount} ${videoLabel}
   </span>
-</em></span></p></div>
+</span></p></div>
 `;
 
       const libraryId = process.env.BUNNY_LIBRARY_ID || process.env.NEXT_PUBLIC_BUNNY_LIBRARY_ID || '299184';
