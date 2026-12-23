@@ -100,7 +100,8 @@ const uploadToBunnyStorage = async (file: File, path: string, watermarkFilename:
     const storageHost = process.env.BUNNY_STORAGE_HOST!;
     const storageName = process.env.BUNNY_STORAGE_NAME!;
     const accessKey = process.env.BUNNY_STORAGE_ACCESS!;
-    const pullZoneUrl = "capitalsexy.b-cdn.net";
+    const rawCdnBase = (process.env.BUNNY_STORAGE_URL || 'https://cdn4.capitalsexy.com.br').trim().replace(/\/+$/, '');
+    const cdnBase = /^https?:\/\//i.test(rawCdnBase) ? rawCdnBase : `https://${rawCdnBase}`;
 
     const bytes = await file.arrayBuffer();
     const bufferOriginal = Buffer.from(bytes);
@@ -218,7 +219,7 @@ const uploadToBunnyStorage = async (file: File, path: string, watermarkFilename:
             throw new Error(`Erro no upload: ${uploadResponse.statusText}`);
         }
 
-        const publicUrl = `https://${pullZoneUrl}/${path}/${nomeArquivo}`;
+        const publicUrl = `${cdnBase}/${path}/${nomeArquivo}`;
 
         const response = {
             thumbnail: publicUrl,
