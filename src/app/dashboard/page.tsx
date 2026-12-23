@@ -190,23 +190,19 @@ function DashboardContent() {
                 </div>
             </header>
 
-            <main className={`flex-1 ${viewAs ? 'pt-32' : 'pt-24'} ${showMobileActionBar ? 'pb-28 lg:pb-12' : 'pb-12'} px-4 md:px-8`}>
+            <main className={`flex-1 ${viewAs ? 'pt-[120px]' : 'pt-[88px]'} ${showMobileActionBar ? 'pb-28 lg:pb-12' : 'pb-12'} px-4 md:px-8`}>
                 <div className="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-3 gap-8">
                     <div className="lg:col-span-2 space-y-6">
                         <div className={activeTab === 'profile' ? 'block space-y-6' : 'hidden'}>
-                            <div className="bg-red-50/90 p-6 rounded-3xl shadow-sm border border-red-200">
-                                <div className="flex items-start gap-3">
-                                    <FaExclamationTriangle className="text-red-600 shrink-0 mt-1" size={18} />
-                                    <div className="space-y-1.5 text-sm text-red-900 leading-relaxed">
-                                        <h3 className="text-sm font-black uppercase tracking-wider text-red-700">
-                                            ALERTA DE GOLPE
-                                        </h3>
-                                        <p>
-                                            <strong className="text-red-800">Não caiam no GOLPE DA DENÚNCIA DE PERFIL!!!</strong>{' '}
-                                            <strong>NÃO SOLICITAMOS</strong> vídeo ou prints de mensagens de clientes. Não envie a ninguém. Trata-se de golpe - bloqueiem imediatamente.
-                                        </p>
-                                    </div>
-                                </div>
+                            <div className="bg-red-50/90 p-4 rounded-2xl shadow-sm border border-red-200 text-sm text-red-900 leading-snug">
+                                <h3 className="flex items-center gap-2 text-sm font-black uppercase tracking-wider text-red-700 mb-1">
+                                    <FaExclamationTriangle className="text-red-600 shrink-0" size={15} />
+                                    ALERTA DE GOLPE
+                                </h3>
+                                <p>
+                                    <strong className="text-red-800">Não caiam no GOLPE DA DENÚNCIA DE PERFIL!!!</strong>{' '}
+                                    <strong>NÃO SOLICITAMOS</strong> vídeo ou prints de mensagens de clientes. Não envie a ninguém. Trata-se de golpe - bloqueiem imediatamente.
+                                </p>
                             </div>
 
                             <ProfileTab
