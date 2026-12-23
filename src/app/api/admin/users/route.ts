@@ -51,7 +51,7 @@ export async function GET(request: Request) {
                     u.created_at,
                     u.updated_at,
                     u.user_updated_at,
-                    COALESCE(u.user_updated_at, u.created_at) as last_updated_at,
+                    COALESCE(u.user_updated_at, u.updated_at, u.created_at) as last_updated_at,
                     p.nome,
                     p.id_anuncio,
                     p.telefone,
@@ -69,7 +69,7 @@ export async function GET(request: Request) {
                 LEFT JOIN (SELECT COUNT(*) updates, userid from audit_logs group by userid) a on a.userid = u.id
                 where u.role = 'anunciante'
                 GROUP BY u.id, p.id
-                ORDER BY COALESCE(u.user_updated_at, u.created_at) DESC;
+                ORDER BY COALESCE(u.user_updated_at, u.updated_at, u.created_at) DESC;
             `);
             users = rows;
         } catch (err: any) {
@@ -84,7 +84,7 @@ export async function GET(request: Request) {
                         u.created_at,
                         u.updated_at,
                         u.updated_at as user_updated_at,
-                        u.updated_at as last_updated_at,
+                        COALESCE(u.updated_at, u.created_at) as last_updated_at,
                         p.nome,
                         NULL as id_anuncio,
                         p.telefone,
@@ -102,7 +102,7 @@ export async function GET(request: Request) {
                     LEFT JOIN (SELECT COUNT(*) updates, userid from audit_logs group by userid) a on a.userid = u.id
                     where u.role = 'anunciante'
                     GROUP BY u.id, p.id
-                    ORDER BY u.updated_at DESC;
+                    ORDER BY COALESCE(u.updated_at, u.created_at) DESC;
                 `);
                 users = rows;
             } else {

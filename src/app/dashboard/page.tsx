@@ -195,7 +195,7 @@ function DashboardContent() {
                 <div className="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-3 gap-8">
                     <div className="lg:col-span-2">
                         <div className={activeTab === 'profile' ? 'block space-y-3' : 'hidden'}>
-                            <div className="bg-red-50/90 px-3 py-2.5 rounded-xl shadow-sm border border-red-200 text-sm text-red-900 leading-snug">
+                            <div className="bg-red-50/90 px-4 py-3.5 rounded-xl shadow-sm border border-red-200 text-sm text-red-900 leading-snug">
                                 <h3 className="flex items-center gap-1.5 text-xs font-black uppercase tracking-wider text-red-700 mb-0.5">
                                     <FaExclamationTriangle className="text-red-600 shrink-0" size={13} />
                                     ALERTA DE GOLPE
@@ -215,7 +215,7 @@ function DashboardContent() {
                             />
                         </div>
                         <div className={activeTab === 'photos' ? 'block space-y-3' : 'hidden'}>
-                            <div className="bg-amber-50/80 px-3 py-2.5 rounded-xl shadow-sm border border-amber-200/80 text-sm text-gray-700 leading-snug">
+                            <div className="bg-amber-50/80 px-4 py-3.5 rounded-xl shadow-sm border border-amber-200/80 text-sm text-gray-700 leading-snug">
                                 <p className="flex items-center gap-1.5 text-xs font-black uppercase tracking-wider text-amber-700 mb-1">
                                     <FaExclamationTriangle className="text-amber-500 shrink-0" size={13} />
                                     Mensagem da Administração
