@@ -8,7 +8,8 @@ CREATE TABLE IF NOT EXISTS users (
     reset_token VARCHAR(255) NULL,
     reset_token_expiry DATETIME NULL,
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
+    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+    user_updated_at DATETIME NULL DEFAULT NULL
 );
 
 -- Tabela de dados de cadastro dos usuários
@@ -18,6 +19,7 @@ CREATE TABLE IF NOT EXISTS user_profiles (
     nome VARCHAR(255) NOT NULL,
     telefone VARCHAR(20) NOT NULL,
     sexo VARCHAR(50) NOT NULL,
+    id_anuncio VARCHAR(100) NULL DEFAULT NULL,
     classe_especial ENUM('sim', 'nao') NOT NULL DEFAULT 'nao',
     tamanho_dote VARCHAR(50),
     idade VARCHAR(3) NOT NULL,

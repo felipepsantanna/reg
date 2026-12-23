@@ -76,7 +76,7 @@ export async function GET(
         const storageHost = process.env.BUNNY_STORAGE_HOST || "https://ny.storage.bunnycdn.com";
         const storageName = process.env.BUNNY_STORAGE_NAME || "cs-image-storage";
         const accessKey = process.env.BUNNY_STORAGE_ACCESS;
-        const cdnBase = (process.env.BUNNY_STORAGE_URL || "https://capitalsexy.b-cdn.net/").replace(/\/+$/, "");
+        const cdnBase = (process.env.BUNNY_STORAGE_URL || "https://cdn4.capitalsexy.com.br/").replace(/\/+$/, "");
 
         if (accessKey) {
             const user = await getUserProfile(userId);

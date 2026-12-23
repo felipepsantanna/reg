@@ -9,7 +9,15 @@ import { FaCloudUploadAlt, FaTrash, FaExclamationTriangle, FaCheck, FaCheckSquar
 import { toast } from 'sonner';
 import imageCompression from 'browser-image-compression';
 
-export const PhotosTab = ({ initialPhotos, viewAs }: { initialPhotos: MediaItem[]; viewAs?: string | null }) => {
+export const PhotosTab = ({
+    initialPhotos,
+    viewAs,
+    onSelectionModeChange,
+}: {
+    initialPhotos: MediaItem[];
+    viewAs?: string | null;
+    onSelectionModeChange?: (active: boolean) => void;
+}) => {
     const [photos, setPhotos] = useState<MediaItem[]>(initialPhotos || []);
     const [uploading, setUploading] = useState(false);
     const [uploadingCount, setUploadingCount] = useState(0);
@@ -40,6 +48,10 @@ export const PhotosTab = ({ initialPhotos, viewAs }: { initialPhotos: MediaItem[
             setSelectedIds(new Set());
         }
     }, [photos.length, isSelectionMode]);
+
+    useEffect(() => {
+        onSelectionModeChange?.(isSelectionMode);
+    }, [isSelectionMode, onSelectionModeChange]);
 
     const handleUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
         const files = e.target.files;
@@ -237,11 +249,10 @@ export const PhotosTab = ({ initialPhotos, viewAs }: { initialPhotos: MediaItem[
                                 }
                             }}
                             disabled={uploading || isBulkDeleting}
-                            className={`flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl text-sm font-bold transition-colors ${
-                                isSelectionMode
+                            className={`flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl text-sm font-bold transition-colors ${isSelectionMode
                                     ? 'bg-gray-200 text-gray-800 hover:bg-gray-300'
                                     : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
-                            }`}
+                                }`}
                         >
                             <FaCheckSquare size={13} className={isSelectionMode ? 'text-indigo-600' : 'text-gray-500'} />
                             {isSelectionMode ? 'Cancelar Seleção' : 'Selecionar'}
@@ -372,17 +383,15 @@ function SortablePhoto({
                     onToggleSelect(photo.id);
                 }
             }}
-            className={`group relative aspect-square rounded-2xl overflow-hidden bg-gray-100 border transition-all select-none ${
-                isSelectionMode
-                    ? `cursor-pointer ${
-                          isSelected
-                              ? 'ring-2 ring-indigo-600 shadow-md border-transparent scale-[0.98]'
-                              : 'border-gray-200 hover:border-gray-300'
-                      }`
+            className={`group relative aspect-square rounded-2xl overflow-hidden bg-gray-100 border transition-all select-none ${isSelectionMode
+                    ? `cursor-pointer ${isSelected
+                        ? 'ring-2 ring-indigo-600 shadow-md border-transparent scale-[0.98]'
+                        : 'border-gray-200 hover:border-gray-300'
+                    }`
                     : isDragging
-                    ? 'scale-105 shadow-xl ring-2 ring-indigo-500 z-50 border-gray-100'
-                    : 'cursor-grab border-gray-100'
-            }`}
+                        ? 'scale-105 shadow-xl ring-2 ring-indigo-500 z-50 border-gray-100'
+                        : 'cursor-grab border-gray-100'
+                }`}
         >
             {hasError ? (
                 <div className="flex flex-col items-center justify-center p-3 text-center gap-1.5 bg-gray-50 w-full h-full text-gray-400 select-none">
@@ -395,9 +404,8 @@ function SortablePhoto({
             ) : (
                 <img
                     src={photo.url}
-                    className={`w-full h-full object-cover pointer-events-none transition-opacity ${
-                        isSelectionMode && isSelected ? 'opacity-90' : 'opacity-100'
-                    }`}
+                    className={`w-full h-full object-cover pointer-events-none transition-opacity ${isSelectionMode && isSelected ? 'opacity-90' : 'opacity-100'
+                        }`}
                     alt=""
                     draggable={false}
                     onError={() => setHasError(true)}
@@ -413,11 +421,10 @@ function SortablePhoto({
             {isSelectionMode && (
                 <div className="absolute top-2.5 right-2.5 z-20 pointer-events-none">
                     <div
-                        className={`w-7 h-7 rounded-full flex items-center justify-center transition-transform ${
-                            isSelected
+                        className={`w-7 h-7 rounded-full flex items-center justify-center transition-transform ${isSelected
                                 ? 'bg-indigo-600 text-white shadow-md ring-2 ring-white scale-100'
                                 : 'bg-black/35 backdrop-blur-sm border-2 border-white/90 text-transparent scale-95'
-                        }`}
+                            }`}
                     >
                         <FaCheck size={11} className={isSelected ? 'opacity-100' : 'opacity-0'} />
                     </div>
@@ -427,9 +434,8 @@ function SortablePhoto({
             {/* No modo normal: No mobile (touch), a lixeira fica sempre visível. No desktop, surge no hover */}
             {!isSelectionMode && (
                 <div
-                    className={`absolute inset-0 z-10 md:bg-black/20 ${
-                        hasError ? 'opacity-100' : 'opacity-100 md:opacity-0 md:group-hover:opacity-100'
-                    } flex items-start justify-end p-2 transition-opacity pointer-events-none`}
+                    className={`absolute inset-0 z-10 md:bg-black/20 ${hasError ? 'opacity-100' : 'opacity-100 md:opacity-0 md:group-hover:opacity-100'
+                        } flex items-start justify-end p-2 transition-opacity pointer-events-none`}
                 >
                     <button
                         onClick={(e) => {
@@ -446,4 +452,4 @@ function SortablePhoto({
             )}
         </div>
     );
-}
+}

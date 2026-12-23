@@ -17,7 +17,15 @@ import { FaVideo, FaTrash, FaCheck, FaCheckSquare } from 'react-icons/fa';
 import { uploadToBunnyCDN } from '@/lib/uploadBunny';
 import { toast } from 'sonner';
 
-export const VideosTab = ({ initialVideos, viewAs }: { initialVideos: MediaItem[]; viewAs?: string | null }) => {
+export const VideosTab = ({
+    initialVideos,
+    viewAs,
+    onSelectionModeChange,
+}: {
+    initialVideos: MediaItem[];
+    viewAs?: string | null;
+    onSelectionModeChange?: (active: boolean) => void;
+}) => {
     const [videos, setVideos] = useState<MediaItem[]>(initialVideos || []);
     const [uploading, setUploading] = useState(false);
     const [isSelectionMode, setIsSelectionMode] = useState(false);
@@ -47,6 +55,10 @@ export const VideosTab = ({ initialVideos, viewAs }: { initialVideos: MediaItem[
             setSelectedIds(new Set());
         }
     }, [videos.length, isSelectionMode]);
+
+    useEffect(() => {
+        onSelectionModeChange?.(isSelectionMode);
+    }, [isSelectionMode, onSelectionModeChange]);
 
     const handleUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
         const files = e.target.files;

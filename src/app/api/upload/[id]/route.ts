@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { getMediaById, deleteMediaById } from '@/lib/db-operations';
+import { getMediaById, deleteMediaById, touchUserUpdatedAt } from '@/lib/db-operations';
 import { getAuthenticatedUser } from '@/lib/auth-user';
 
 interface RouteContext {
@@ -99,6 +99,9 @@ export async function DELETE(
 
             // Remove do banco de dados de forma definitiva
             await deleteMediaById(Number(id));
+            if (!session.isAdmin) {
+                await touchUserUpdatedAt(session.userId);
+            }
 
         } catch (e) {
             console.error('Erro ao deletar mídia:', e);

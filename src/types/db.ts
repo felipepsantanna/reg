@@ -8,6 +8,9 @@ export interface UserRow extends RowDataPacket {
     user_status: string;
     created_at: string;
     updated_at: string;
+    user_updated_at?: string | null;
+    last_updated_at?: string | null;
+    id_anuncio?: string | null;
     phone: string | null;
     city: string | null;
     state: string | null;
@@ -37,6 +40,7 @@ export interface ProfileRow extends RowDataPacket {
     nome: string;
     telefone: string;
     sexo: string;
+    id_anuncio?: string | null;
     classe_especial?: 'sim' | 'nao';
     tamanhoDote?: string;
     idade?: number | string | null;
