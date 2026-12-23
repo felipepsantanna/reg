@@ -227,9 +227,9 @@ export const PhotosTab = ({
 
     return (
         <div className="bg-white p-6 rounded-3xl shadow-sm border border-gray-100 relative">
-            <div className="mb-4 p-3 rounded-2xl bg-amber-50/80 border border-amber-200/80 text-sm text-gray-700 leading-snug">
-                <p className="flex items-center gap-2 text-xs font-black uppercase tracking-wider text-amber-700 mb-1.5">
-                    <FaExclamationTriangle className="text-amber-500 shrink-0" size={14} />
+            <div className="mb-4 px-3 py-2.5 rounded-xl bg-amber-50/80 border border-amber-200/80 text-sm text-gray-700 leading-snug">
+                <p className="flex items-center gap-1.5 text-xs font-black uppercase tracking-wider text-amber-700 mb-1">
+                    <FaExclamationTriangle className="text-amber-500 shrink-0" size={13} />
                     Mensagem da Administração
                 </p>
                 <p>
@@ -237,18 +237,18 @@ export const PhotosTab = ({
                     <strong className="text-gray-800">SALVAR ALTERAÇÕES</strong> e em seguida clique no{' '}
                     <strong className="text-gray-800">BOTÃO DO WHATSAPP</strong> para avisar ao Suporte.
                 </p>
-                <p className="mt-1.5">
+                <p className="mt-1">
                     <strong className="text-gray-800">Atenção:</strong> É facultado a administração do site excluir sem prévio aviso fotos / vídeos que estejam em desacordo com a{' '}
-                    <a
-                        href="https://www.capitalsexy.com.br/anunciar-acompanhantes#"
+                    <Link
+                        href="/politica-de-anuncios"
                         target="_blank"
                         rel="noopener noreferrer"
                         className="font-semibold text-indigo-600 hover:text-indigo-700 underline"
                     >
                         Política de Anúncios
-                    </a>.
+                    </Link>.
                 </p>
-                <p className="mt-1.5">
+                <p className="mt-1">
                     <strong className="text-gray-800">Fotos e Vídeos gerados por IA:</strong> em fase de tolerância.{' '}
                     <Link
                         href="/midias-geradas-por-ia"
