@@ -74,6 +74,29 @@ export default function PoliticaDeAnunciosPage() {
                             O pagamento do anúncio é feito por PIX, depósito bancário ou transferência. Após publicado o anúncio, os valores não são reembolsáveis.
                         </p>
                     </section>
+
+                    <section className="space-y-2">
+                        <h2 className="font-bold text-gray-900">
+                            ATENÇÃO: NOSSA POLÍTICA DE IMAGENS ESTÁ EM EVOLUÇÃO
+                        </h2>
+                        <p>
+                            Estamos aprimorando continuamente nossos critérios de análise e autenticidade das fotografias.
+                        </p>
+                        <p>
+                            A tendência é tornar nossas regras cada vez mais rigorosas em relação às imagens produzidas ou modificadas por Inteligência Artificial.
+                        </p>
+                        <p>
+                            Nosso objetivo é valorizar fotografias reais, preservar a identidade das anunciantes e garantir que as imagens dos anúncios representem, com fidelidade, a pessoa que o cliente encontrará ao contratar o serviço.
+                        </p>
+                        <p>
+                            Por isso, recomendamos que todas priorizem fotografias originais e evitem depender de edições ou recursos de IA na produção de suas imagens.
+                        </p>
+                        <p>
+                            <strong className="text-gray-900">
+                                Prepare-se para as futuras atualizações de nossa política de publicação de fotos.
+                            </strong>
+                        </p>
+                    </section>
                 </div>
 
                 <div className="border-t border-gray-200 pt-5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
