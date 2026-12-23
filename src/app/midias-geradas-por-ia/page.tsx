@@ -1,4 +1,3 @@
-import Link from 'next/link';
 import type { Metadata } from 'next';
 
 export const metadata: Metadata = {
@@ -67,6 +66,7 @@ export default function MidiasGeradasPorIaPage() {
                             <li>Corpos inteiramente criados ou reconstruídos por IA sem possibilidade de verificação da aparência real da anunciante.</li>
                             <li>Imagens de nudez, seminudez ou conteúdo sexual explícito geradas artificialmente.</li>
                             <li>Modificações que alterem significativamente o rosto, o corpo ou as características físicas da anunciante, criando uma aparência incompatível com a realidade.</li>
+                            <li>DeepFake, isto é, imagens ou vídeos de outras pessoas adicionado o rosto da anunciante. SUJEITO A BANIMENTO DO CADASTRO.</li>
                         </ul>
                     </section>
 
@@ -87,14 +87,8 @@ export default function MidiasGeradasPorIaPage() {
                     </div>
                 </div>
 
-                <div className="border-t border-gray-200 pt-5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+                <div className="border-t border-gray-200 pt-5">
                     <p className="text-sm font-extrabold text-gray-900 tracking-wide">CAPITALSEXY</p>
-                    <Link
-                        href="/dashboard"
-                        className="inline-flex justify-center items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md text-white bg-indigo-600 hover:bg-indigo-700 transition-colors"
-                    >
-                        Voltar para o Painel
-                    </Link>
                 </div>
             </div>
         </div>
