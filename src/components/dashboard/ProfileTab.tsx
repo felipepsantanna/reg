@@ -1,6 +1,19 @@
 // @/components/dashboard/ProfileTab.tsx
 import { UserProfileData } from '@/types/UserProfileData';
 
+function formatDateTime(value?: string | null): string {
+    if (!value) return '-';
+    const date = new Date(value);
+    if (isNaN(date.getTime())) return '-';
+    return date.toLocaleString('pt-BR', {
+        day: '2-digit',
+        month: '2-digit',
+        year: 'numeric',
+        hour: '2-digit',
+        minute: '2-digit',
+    });
+}
+
 interface ProfileTabProps {
     data: UserProfileData;
     onChange: (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => void;
@@ -15,7 +28,7 @@ export const ProfileTab = ({ data, onChange, onSave, loading, viewAs }: ProfileT
 
         <form onSubmit={onSave} className="space-y-6">
             <div>
-                <label className="text-xs font-black uppercase tracking-wider text-gray-400 ml-1">Nome Artístico</label>
+                <label className="text-xs font-black uppercase tracking-wider text-gray-400 ml-1">Nome de Anúncio</label>
                 <input
                     name="nome"
                     placeholder="Como você quer ser chamada?"
@@ -47,11 +60,20 @@ export const ProfileTab = ({ data, onChange, onSave, loading, viewAs }: ProfileT
             </div>
 
             <div>
+                <label className="text-xs font-black uppercase tracking-wider text-gray-400 ml-1 block">ID de Anúncio</label>
+                <input
+                    name="id_anuncio"
+                    placeholder={viewAs ? 'Informe o ID de anúncio' : 'Editável somente pela administração'}
+                    value={data.id_anuncio || ''}
+                    onChange={onChange}
+                    disabled={!viewAs}
+                    className={`w-full p-4 bg-gray-50 rounded-2xl mt-1 border border-transparent focus:border-indigo-500 focus:bg-white outline-none transition-all font-medium ${!viewAs ? 'opacity-70 cursor-not-allowed text-gray-500' : ''}`}
+                />
+            </div>
+
+            <div>
                 <label className="text-xs font-black uppercase tracking-wider text-gray-400 ml-1 block">Classe Especial</label>
-                <p className="text-xs font-medium uppercase tracking-wide text-gray-500 ml-1 mt-0.5 mb-2">
-                    Terapeutas e outras categorias (somente administração do site - não marcar)
-                </p>
-                <div className={`inline-flex items-center gap-6 px-5 py-4 bg-gray-50 rounded-2xl border border-transparent ${!viewAs ? 'opacity-70 cursor-not-allowed' : ''}`}>
+                <div className={`inline-flex items-center gap-6 px-5 py-4 bg-gray-50 rounded-2xl mt-1 border border-transparent ${!viewAs ? 'opacity-70 cursor-not-allowed' : ''}`}>
                     <label className={`inline-flex items-center gap-2 ${viewAs ? 'cursor-pointer' : 'cursor-not-allowed'}`}>
                         <input
                             type="radio"
@@ -76,6 +98,29 @@ export const ProfileTab = ({ data, onChange, onSave, loading, viewAs }: ProfileT
                         />
                         <span className="text-xs font-black uppercase tracking-wider text-gray-700">Não</span>
                     </label>
+                </div>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                    <label className="text-xs font-black uppercase tracking-wider text-gray-400 ml-1">Criado em</label>
+                    <input
+                        type="text"
+                        value={formatDateTime(data.created_at)}
+                        readOnly
+                        disabled
+                        className="w-full p-4 bg-gray-50 rounded-2xl mt-1 border border-transparent outline-none font-medium opacity-70 cursor-not-allowed text-gray-500"
+                    />
+                </div>
+                <div>
+                    <label className="text-xs font-black uppercase tracking-wider text-gray-400 ml-1">Atualizado em</label>
+                    <input
+                        type="text"
+                        value={formatDateTime(data.user_updated_at)}
+                        readOnly
+                        disabled
+                        className="w-full p-4 bg-gray-50 rounded-2xl mt-1 border border-transparent outline-none font-medium opacity-70 cursor-not-allowed text-gray-500"
+                    />
                 </div>
             </div>
 

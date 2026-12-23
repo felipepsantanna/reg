@@ -6,12 +6,17 @@ interface RegistrationSuccessProps {
     userEmail?: string;
 }
 
-export const RegistrationSuccess = ({ userName, userEmail }: RegistrationSuccessProps) => {
-    //const phoneNumber = "556183049971"; // Recomendo usar env: process.env.NEXT_PUBLIC_WHATSAPP
-    const phoneNumber = "5561983180029"; // Recomendo usar env: process.env.NEXT_PUBLIC_WHATSAPP
+//const WHATSAPP_PHONE = "556183049971"; // Recomendo usar env: process.env.NEXT_PUBLIC_WHATSAPP
+const WHATSAPP_PHONE = "5561983180029"; // Recomendo usar env: process.env.NEXT_PUBLIC_WHATSAPP
+
+export function getWhatsAppNotificationUrl(userName: string, userEmail?: string): string {
     const emailInfo = userEmail ? ` | Email: ${userEmail}` : '';
     const message = `Olá! Estou finalizando meu cadastro agora e gostaria de agilizar minha aprovação. User: ${userName}${emailInfo}`;
-    const whatsappUrl = `https://wa.me/${phoneNumber}?text=${encodeURIComponent(message)}`;
+    return `https://wa.me/${WHATSAPP_PHONE}?text=${encodeURIComponent(message)}`;
+}
+
+export const RegistrationSuccess = ({ userName, userEmail }: RegistrationSuccessProps) => {
+    const whatsappUrl = getWhatsAppNotificationUrl(userName, userEmail);
 
     return (
         <div className="w-full max-w-sm p-6 bg-gradient-to-br from-white to-gray-50 border border-gray-200 rounded-2xl shadow-sm">
@@ -23,12 +28,13 @@ export const RegistrationSuccess = ({ userName, userEmail }: RegistrationSuccess
             </div>
 
             <h3 className="text-lg font-bold text-gray-800 mb-2">
-                Acelere sua Ativação ⚡
+                ACELERE SUA ATUALIZAÇÃO ⚡
             </h3>
 
             <p className="text-sm text-gray-600 mb-6 leading-relaxed">
-                Assim que você clicar em <span className="font-semibold text-gray-800">"Finalizar Cadastro"</span>,
-                avise nosso time pelo WhatsApp para priorizarmos sua análise.
+                Após enviar / excluir / reorganizar suas fotos e vídeos - clique em{' '}
+                <span className="font-semibold text-gray-800">SALVAR ALTERAÇÕES</span> e em seguida clique no Botão{' '}
+                <span className="font-semibold text-gray-800">AVISAR NO WHATSAPP</span>.
             </p>
 
             <div className="space-y-4">

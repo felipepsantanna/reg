@@ -31,18 +31,59 @@ export async function getUserByEmail(email: string) {
     return rows[0];
 }
 export async function getUserById(id: number) {
-    const [rows] = await pool.execute(
-        'SELECT id, email, role, status, created_at, updated_at FROM users WHERE id = ?',
-        [id]
-    ) as [RowDataPacket[], any];
-    return rows[0] || null;
+    try {
+        const [rows] = await pool.execute(
+            'SELECT id, email, role, status, created_at, updated_at, user_updated_at FROM users WHERE id = ?',
+            [id]
+        ) as [RowDataPacket[], any];
+        return rows[0] || null;
+    } catch (error) {
+        if (!isMissingColumnError(error, 'user_updated_at')) {
+            throw error;
+        }
+        const [rows] = await pool.execute(
+            'SELECT id, email, role, status, created_at, updated_at FROM users WHERE id = ?',
+            [id]
+        ) as [RowDataPacket[], any];
+        return rows[0] || null;
+    }
 }
 export async function verifyPassword(password: string, hashedPassword: string) {
     return await compare(password, hashedPassword);
 }
+function isMissingColumnError(error: unknown, columnName: string): boolean {
+    if (!error || typeof error !== 'object') return false;
+    const err = error as { code?: string; errno?: number; message?: string };
+    return (
+        (err.code === 'ER_BAD_FIELD_ERROR' || err.errno === 1054) &&
+        typeof err.message === 'string' &&
+        err.message.includes(columnName)
+    );
+}
+
+function isMissingIdAnuncioColumnError(error: unknown): boolean {
+    return isMissingColumnError(error, 'id_anuncio');
+}
+
+export async function touchUserUpdatedAt(userId: number): Promise<void> {
+    try {
+        await pool.execute(
+            'UPDATE users SET user_updated_at = NOW() WHERE id = ?',
+            [userId]
+        );
+    } catch (error) {
+        if (isMissingColumnError(error, 'user_updated_at')) {
+            console.warn('[DB] Coluna user_updated_at ainda não existe em users; ignorando atualização de user_updated_at.');
+            return;
+        }
+        throw error;
+    }
+}
+
 export async function saveUserProfile(userId: number, profileData: {
     nome: string;
     sexo: string;
+    id_anuncio?: string | null;
     classe_especial?: 'sim' | 'nao';
     idade?: string | number | null;
     status?: string;
@@ -50,24 +91,46 @@ export async function saveUserProfile(userId: number, profileData: {
     const {
         nome,
         sexo,
+        id_anuncio = null,
         classe_especial = 'nao',
         idade = '',
         status = 'pending'
     } = profileData;
 
-    const [result] = await pool.execute(
-        'INSERT INTO user_profiles (user_id, nome, sexo, classe_especial, idade, status, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, NOW(), NOW())',
-        [
-            userId,
-            nome,
-            sexo,
-            classe_especial,
-            idade ?? '',
-            status
-        ]
-    );
+    try {
+        const [result] = await pool.execute(
+            'INSERT INTO user_profiles (user_id, nome, sexo, id_anuncio, classe_especial, idade, status, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?, NOW(), NOW())',
+            [
+                userId,
+                nome,
+                sexo,
+                id_anuncio,
+                classe_especial,
+                idade ?? '',
+                status
+            ]
+        );
 
-    return result;
+        return result;
+    } catch (error) {
+        if (!isMissingIdAnuncioColumnError(error)) {
+            throw error;
+        }
+        console.warn('[DB] Coluna id_anuncio ainda não existe em user_profiles; salvando perfil sem id_anuncio.');
+        const [result] = await pool.execute(
+            'INSERT INTO user_profiles (user_id, nome, sexo, classe_especial, idade, status, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, NOW(), NOW())',
+            [
+                userId,
+                nome,
+                sexo,
+                classe_especial,
+                idade ?? '',
+                status
+            ]
+        );
+
+        return result;
+    }
 }
 export async function getUserProfile(userId: number) {
     const [rows] = await pool.execute(
@@ -79,23 +142,44 @@ export async function getUserProfile(userId: number) {
 export async function updateUserProfile(userId: number, profileData: {
     nome: string;
     sexo: string;
+    id_anuncio?: string | null;
     classe_especial?: 'sim' | 'nao';
     idade?: string | number | null;
 }) {
-    const { nome, sexo, classe_especial = 'nao', idade = '' } = profileData;
+    const { nome, sexo, id_anuncio = null, classe_especial = 'nao', idade = '' } = profileData;
 
-    const [result] = await pool.execute(
-        'UPDATE user_profiles SET nome = ?, sexo = ?, classe_especial = ?, idade = ?, updated_at = NOW() WHERE user_id = ?',
-        [
-            nome,
-            sexo,
-            classe_especial,
-            idade ?? '',
-            userId
-        ]
-    ) as [ResultSetHeader, any];
+    try {
+        const [result] = await pool.execute(
+            'UPDATE user_profiles SET nome = ?, sexo = ?, id_anuncio = ?, classe_especial = ?, idade = ?, updated_at = NOW() WHERE user_id = ?',
+            [
+                nome,
+                sexo,
+                id_anuncio,
+                classe_especial,
+                idade ?? '',
+                userId
+            ]
+        ) as [ResultSetHeader, any];
 
-    return result;
+        return result;
+    } catch (error) {
+        if (!isMissingIdAnuncioColumnError(error)) {
+            throw error;
+        }
+        console.warn('[DB] Coluna id_anuncio ainda não existe em user_profiles; atualizando perfil sem id_anuncio.');
+        const [result] = await pool.execute(
+            'UPDATE user_profiles SET nome = ?, sexo = ?, classe_especial = ?, idade = ?, updated_at = NOW() WHERE user_id = ?',
+            [
+                nome,
+                sexo,
+                classe_especial,
+                idade ?? '',
+                userId
+            ]
+        ) as [ResultSetHeader, any];
+
+        return result;
+    }
 }
 export async function updateUserProfilesUpdatedAt(userId: number) {
     await pool.execute(

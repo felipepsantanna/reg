@@ -9,6 +9,7 @@ export default function CadastrarPage() {
     const [email, setEmail] = useState('');
     const [password, setPassword] = useState('');
     const [confirmPassword, setConfirmPassword] = useState('');
+    const [acceptedTerms, setAcceptedTerms] = useState(false);
     const [error, setError] = useState('');
     const [loading, setLoading] = useState(false);
 
@@ -23,6 +24,11 @@ export default function CadastrarPage() {
 
         if (password.length < 6) {
             setError('A senha deve ter no mínimo 6 caracteres.');
+            return;
+        }
+
+        if (!acceptedTerms) {
+            setError('Você precisa aceitar os Termos de Aceite para continuar.');
             return;
         }
 
@@ -121,13 +127,36 @@ export default function CadastrarPage() {
                                 onChange={(e) => setConfirmPassword(e.target.value)}
                             />
                         </div>
+
+                        <div className="flex items-start gap-2.5 pt-1">
+                            <input
+                                id="acceptedTerms"
+                                name="acceptedTerms"
+                                type="checkbox"
+                                checked={acceptedTerms}
+                                onChange={(e) => setAcceptedTerms(e.target.checked)}
+                                className="mt-0.5 h-4 w-4 rounded border-gray-300 text-indigo-600 focus:ring-indigo-500 cursor-pointer accent-indigo-600"
+                            />
+                            <label htmlFor="acceptedTerms" className="text-xs text-gray-600 leading-relaxed cursor-pointer">
+                                Li e concordo com os{' '}
+                                <Link
+                                    href="/termos-de-aceite"
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    className="font-medium text-indigo-600 hover:text-indigo-500 underline"
+                                >
+                                    Termos de Aceite — Termo de Aceitação, Autorização de Uso de Mídia e Responsabilidade da Anunciante
+                                </Link>
+                                .
+                            </label>
+                        </div>
                     </div>
 
                     <div>
                         <button
                             type="submit"
-                            disabled={loading}
-                            className="group relative w-full flex justify-center py-2 px-4 border border-transparent text-sm font-medium rounded-md text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 disabled:opacity-50"
+                            disabled={loading || !acceptedTerms}
+                            className="group relative w-full flex justify-center py-2 px-4 border border-transparent text-sm font-medium rounded-md text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 disabled:opacity-50 disabled:cursor-not-allowed"
                         >
                             {loading ? 'Criando conta...' : 'Cadastrar e Acessar Painel'}
                         </button>

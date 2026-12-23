@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server';
-import { saveMedia, getMediaByUserId, getMediaById, updateMediaPositions } from '@/lib/db-operations';
+import { saveMedia, getMediaByUserId, getMediaById, updateMediaPositions, touchUserUpdatedAt } from '@/lib/db-operations';
 import { getAuthenticatedUser } from '@/lib/auth-user';
 
 export async function POST(request: Request) {
@@ -25,6 +25,9 @@ export async function POST(request: Request) {
         }
 
         const result = await saveMedia(userId, type, thumbnail, url, position);
+        if (!session.isAdmin) {
+            await touchUserUpdatedAt(userId);
+        }
         const data = await getMediaById(result.insertId);
 
         return NextResponse.json({ success: true, data: data });
@@ -84,6 +87,9 @@ export async function PUT(request: Request) {
         }
 
         await updateMediaPositions(userId, mediaPositions);
+        if (!session.isAdmin) {
+            await touchUserUpdatedAt(userId);
+        }
 
         return NextResponse.json({ success: true });
     } catch (error) {
