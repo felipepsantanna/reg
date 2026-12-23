@@ -1,6 +1,7 @@
 'use client';
 
 import { useState, useEffect, Suspense } from 'react';
+import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { ProfileTab } from '@/components/dashboard/ProfileTab';
 import { PhotosTab } from '@/components/dashboard/PhotosTab';
@@ -193,7 +194,7 @@ function DashboardContent() {
             <main className={`flex-1 ${viewAs ? 'pt-[120px]' : 'pt-[88px]'} ${showMobileActionBar ? 'pb-28 lg:pb-12' : 'pb-12'} px-4 md:px-8`}>
                 <div className="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-3 gap-8">
                     <div className="lg:col-span-2">
-                        <div className={activeTab === 'profile' ? 'block space-y-6' : 'hidden'}>
+                        <div className={activeTab === 'profile' ? 'block space-y-3' : 'hidden'}>
                             <div className="bg-red-50/90 px-3 py-2.5 rounded-xl shadow-sm border border-red-200 text-sm text-red-900 leading-snug">
                                 <h3 className="flex items-center gap-1.5 text-xs font-black uppercase tracking-wider text-red-700 mb-0.5">
                                     <FaExclamationTriangle className="text-red-600 shrink-0" size={13} />
@@ -213,7 +214,42 @@ function DashboardContent() {
                                 viewAs={viewAs}
                             />
                         </div>
-                        <div className={activeTab === 'photos' ? 'block' : 'hidden'}>
+                        <div className={activeTab === 'photos' ? 'block space-y-3' : 'hidden'}>
+                            <div className="bg-amber-50/80 px-3 py-2.5 rounded-xl shadow-sm border border-amber-200/80 text-sm text-gray-700 leading-snug">
+                                <p className="flex items-center gap-1.5 text-xs font-black uppercase tracking-wider text-amber-700 mb-1">
+                                    <FaExclamationTriangle className="text-amber-500 shrink-0" size={13} />
+                                    Mensagem da Administração
+                                </p>
+                                <p>
+                                    <strong className="text-gray-800">Importante:</strong> ao fazer qualquer modificação (adicionar, excluir, alterar a posição da foto/vídeo), clique em{' '}
+                                    <strong className="text-gray-800">SALVAR ALTERAÇÕES</strong> e em seguida clique no{' '}
+                                    <strong className="text-gray-800">BOTÃO DO WHATSAPP</strong> para avisar ao Suporte.
+                                </p>
+                                <p className="mt-1">
+                                    <strong className="text-gray-800">Atenção:</strong> É facultado a administração do site excluir sem prévio aviso fotos / vídeos que estejam em desacordo com a{' '}
+                                    <Link
+                                        href="/politica-de-anuncios"
+                                        target="_blank"
+                                        rel="noopener noreferrer"
+                                        className="font-semibold text-indigo-600 hover:text-indigo-700 underline"
+                                    >
+                                        Política de Anúncios
+                                    </Link>.
+                                </p>
+                                <p className="mt-1">
+                                    <strong className="text-gray-800">Fotos e Vídeos gerados por IA:</strong> em fase de tolerância.{' '}
+                                    <Link
+                                        href="/midias-geradas-por-ia"
+                                        target="_blank"
+                                        rel="noopener noreferrer"
+                                        className="font-semibold text-indigo-600 hover:text-indigo-700 underline"
+                                    >
+                                        CLIQUE AQUI
+                                    </Link>{' '}
+                                    e saiba o que ainda é permitido.
+                                </p>
+                            </div>
+
                             <PhotosTab
                                 initialPhotos={userData.photos}
                                 viewAs={viewAs}
