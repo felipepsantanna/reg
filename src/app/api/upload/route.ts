@@ -7,6 +7,7 @@ import _path from 'path';
 import fs from 'fs/promises';
 import crypto from 'crypto';
 import { getWatermarkFileName } from '@/lib/watermark';
+import { getImageCdnBaseInfo } from '@/lib/cdn';
 
 export interface MediaApiResponse {
     thumbnail: string;
@@ -100,7 +101,9 @@ const uploadToBunnyStorage = async (file: File, path: string, watermarkFilename:
     const storageHost = process.env.BUNNY_STORAGE_HOST!;
     const storageName = process.env.BUNNY_STORAGE_NAME!;
     const accessKey = process.env.BUNNY_STORAGE_ACCESS!;
-    const pullZoneUrl = "capitalsexy.b-cdn.net";
+    const cdnInfo = getImageCdnBaseInfo();
+    const cdnBase = cdnInfo.cdnBase;
+    console.log(`[CDN][upload] origem=${cdnInfo.source} | rawEnv=${cdnInfo.rawEnvValue ?? '(undefined)'} | cdnBase=${cdnBase}`);
 
     const bytes = await file.arrayBuffer();
     const bufferOriginal = Buffer.from(bytes);
@@ -218,7 +221,8 @@ const uploadToBunnyStorage = async (file: File, path: string, watermarkFilename:
             throw new Error(`Erro no upload: ${uploadResponse.statusText}`);
         }
 
-        const publicUrl = `https://${pullZoneUrl}/${path}/${nomeArquivo}`;
+        const publicUrl = `${cdnBase}/${path}/${nomeArquivo}`;
+        console.log(`[CDN][upload] publicUrl gerado=${publicUrl}`);
 
         const response = {
             thumbnail: publicUrl,

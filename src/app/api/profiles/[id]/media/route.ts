@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import pool from '@/lib/db';
+import { getImageCdnBaseInfo, normalizeImageCdnUrl } from '@/lib/cdn';
 import { RowDataPacket } from 'mysql2';
 
 interface MediaRow extends RowDataPacket {
@@ -44,7 +45,19 @@ export async function GET(
             ORDER BY type, position ASC
         `, [id]);
 
-        return NextResponse.json({ data: mediaRows });
+        const cdnInfo = getImageCdnBaseInfo();
+        const normalizedMedia = mediaRows.map((row) =>
+            row.type === 'image'
+                ? {
+                    ...row,
+                    url: normalizeImageCdnUrl(row.url),
+                    thumbnail: row.thumbnail ? normalizeImageCdnUrl(row.thumbnail) : row.thumbnail,
+                }
+                : row
+        );
+        console.log(`[CDN][profiles/media] origem=${cdnInfo.source} | rawEnv=${cdnInfo.rawEnvValue ?? '(undefined)'} | cdnBase=${cdnInfo.cdnBase} | total=${normalizedMedia.length}`);
+
+        return NextResponse.json({ data: normalizedMedia });
     } catch (error) {
         console.error('Erro ao buscar mídias:', error);
         return NextResponse.json(
