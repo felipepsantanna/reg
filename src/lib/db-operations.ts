@@ -1,4 +1,5 @@
 import pool from './db';
+import { getImageCdnBaseInfo, normalizeImageCdnUrl } from './cdn';
 import { hash, compare } from 'bcryptjs';
 import { RowDataPacket, ResultSetHeader } from 'mysql2';
 import bcrypt from 'bcryptjs';
@@ -206,20 +207,50 @@ export async function saveMedia(userId: number, type: 'image' | 'video', thumbna
     ) as [ResultSetHeader, any];
     return result;
 }
+function normalizeMediaRows(rows: RowDataPacket[], context: string) {
+    const cdnInfo = getImageCdnBaseInfo();
+    let imageCount = 0;
+    let sampleBefore: string | null = null;
+    let sampleAfter: string | null = null;
+
+    const normalized = rows.map((row) => {
+        if (row.type !== 'image') return row;
+        imageCount++;
+        const nextUrl = normalizeImageCdnUrl(row.url);
+        if (!sampleBefore) {
+            sampleBefore = row.url;
+            sampleAfter = nextUrl;
+        }
+        return {
+            ...row,
+            url: nextUrl,
+            thumbnail: normalizeImageCdnUrl(row.thumbnail),
+        };
+    });
+
+    if (imageCount > 0) {
+        console.log(
+            `[CDN][${context}] origem=${cdnInfo.source} | rawEnv=${cdnInfo.rawEnvValue ?? '(undefined)'} | cdnBase=${cdnInfo.cdnBase} | imagens=${imageCount} | exemplo: ${sampleBefore} -> ${sampleAfter}`
+        );
+    }
+
+    return normalized;
+}
+
 export async function getMediaByUserId(userId: number) {
     const [rows] = await pool.execute(
         'SELECT * FROM media WHERE user_id = ? AND deleted_at IS NULL ORDER BY position',
         [userId]
-    );
-    return rows;
+    ) as [RowDataPacket[], any];
+    return normalizeMediaRows(rows, 'db:getMediaByUserId');
 }
 
 export async function getAllMediaByUserId(userId: number) {
     const [rows] = await pool.execute(
         'SELECT * FROM media WHERE user_id = ? ORDER BY (deleted_at IS NOT NULL), position, id',
         [userId]
-    );
-    return rows;
+    ) as [RowDataPacket[], any];
+    return normalizeMediaRows(rows, 'db:getAllMediaByUserId');
 }
 export async function getMediaById(id: number) {
     const [rows] = await pool.execute(

@@ -4,6 +4,7 @@ import { cookies } from 'next/headers';
 import sharp from 'sharp';
 import pool from '@/lib/db';
 import { getUserProfile } from '@/lib/db-operations';
+import { getImageCdnBaseInfo, normalizeImageCdnUrl } from '@/lib/cdn';
 import { RowDataPacket } from 'mysql2';
 
 const JWT_SECRET = process.env.JWT_SECRET || 'default-secret-key';
@@ -134,29 +135,34 @@ export async function POST(request: Request) {
       const libraryId = process.env.BUNNY_LIBRARY_ID || process.env.NEXT_PUBLIC_BUNNY_LIBRARY_ID || '299184';
       const accessKey = process.env.BUNNY_ACCESS_KEY || process.env.NEXT_PUBLIC_BUNNY_ACCESS_KEY;
 
+      const cdnInfo = getImageCdnBaseInfo();
+      console.log(`[CDN][exportiframe] origem=${cdnInfo.source} | rawEnv=${cdnInfo.rawEnvValue ?? '(undefined)'} | cdnBase=${cdnInfo.cdnBase} | imagens=${imageItems.length}`);
+
       // Processa dimensões de fotos e vídeos simultaneamente com concorrência controlada
       const [imagesHtmlArray, videosWithOrientation] = await Promise.all([
         mapWithConcurrency(imageItems, 6, async (item: MediaItem) => {
+          const imageUrl = normalizeImageCdnUrl(item.url);
+          console.log(`[CDN][exportiframe] db=${item.url} -> final=${imageUrl}`);
           let isVertical = false;
           try {
-            const imgRes = await fetchWithRetry(item.url);
+            const imgRes = await fetchWithRetry(imageUrl);
             if (imgRes.ok) {
               const buffer = Buffer.from(await imgRes.arrayBuffer());
               const metadata = await sharp(buffer).metadata();
               isVertical = (metadata.height ?? 0) > (metadata.width ?? 0);
             }
           } catch (err) {
-            console.error(`Erro ao verificar dimensões da imagem ${item.url}:`, err);
+            console.error(`Erro ao verificar dimensões da imagem ${imageUrl}:`, err);
           }
 
           const figureOpenTag = isVertical ? '<figure class="px-img-dupla">' : '<figure>';
 
           return `
               ${figureOpenTag}
-                    <a href="${item.url}" title="Acompanhantes em Brasília">
+                    <a href="${imageUrl}" title="Acompanhantes em Brasília">
                         <img
                                       loading="lazy"
-                                      src="${item.url}"
+                                      src="${imageUrl}"
                                       alt="${profile.nome}"
                                       itemprop="image" />
                     </a>
