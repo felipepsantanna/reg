@@ -83,7 +83,7 @@ export async function GET(
             const userPaths = new Set<string>();
 
             if (user?.sexo && user?.nome) {
-                userPaths.add(`${await stringToSlug(user.sexo)}/${await stringToSlug(user.nome)}`);
+                userPaths.add(`${await stringToSlug(user.sexo)}/${await stringToSlug(user.nome)}-${userId}`);
             }
             userPaths.add(`perfil/${userId}`);
 

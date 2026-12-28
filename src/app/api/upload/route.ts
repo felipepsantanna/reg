@@ -59,11 +59,12 @@ export async function POST(request: Request) {
                 );
             }
 
+            const nomeSlug = user?.nome ? await stringToSlug(user.nome) : `perfil-${userId}`;
             const path = (user?.sexo && user?.nome)
-                ? `${await stringToSlug(user.sexo)}/${await stringToSlug(user.nome)}`
+                ? `${await stringToSlug(user.sexo)}/${nomeSlug}-${userId}`
                 : `perfil/${userId}`;
 
-            const imageResp = await uploadToBunnyStorage(file as File, path, watermarkFilename);
+            const imageResp = await uploadToBunnyStorage(file as File, path, watermarkFilename, nomeSlug);
             return NextResponse.json(imageResp);
         }
         else {
@@ -87,16 +88,27 @@ export async function POST(request: Request) {
     }
 }
 
+const MESES_PT_BR = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez'] as const;
+
 /**
- * Gera um nome de arquivo baseado no hash SHA-256 do buffer original.
+ * Gera um nome de arquivo no padrão: fotos-{nome-slug}-{mes}-{ano}-{idAleatorio}.webp
+ * Ex.: fotos-aghata-brandao-dez-2026-a1b2c3d4.webp
  * Ambas as versões (original e com logo) usam o mesmo nome, diferenciadas apenas pelo path.
  */
-function gerarNomeArquivo(buffer: Buffer): string {
-    const hash = crypto.createHash('sha256').update(buffer).digest('hex');
-    return `${hash.substring(0, 12)}.webp`;
+function gerarNomeArquivo(nomeSlug: string): string {
+    const parts = new Intl.DateTimeFormat('en-US', {
+        timeZone: 'America/Sao_Paulo',
+        month: 'numeric',
+        year: 'numeric',
+    }).formatToParts(new Date());
+    const monthIndex = Number(parts.find((p) => p.type === 'month')?.value || '1') - 1;
+    const year = parts.find((p) => p.type === 'year')?.value || String(new Date().getFullYear());
+    const mes = MESES_PT_BR[monthIndex] ?? 'jan';
+    const randomId = crypto.randomBytes(4).toString('hex');
+    return `fotos-${nomeSlug}-${mes}-${year}-${randomId}.webp`;
 }
 
-const uploadToBunnyStorage = async (file: File, path: string, watermarkFilename: string): Promise<MediaApiResponse> => {
+const uploadToBunnyStorage = async (file: File, path: string, watermarkFilename: string, nomeSlug: string): Promise<MediaApiResponse> => {
     // Dados do Bunny Storage
     const storageHost = process.env.BUNNY_STORAGE_HOST!;
     const storageName = process.env.BUNNY_STORAGE_NAME!;
@@ -108,8 +120,8 @@ const uploadToBunnyStorage = async (file: File, path: string, watermarkFilename:
     const bytes = await file.arrayBuffer();
     const bufferOriginal = Buffer.from(bytes);
 
-    // Gerar nome de arquivo baseado no hash do conteúdo original
-    const nomeArquivo = gerarNomeArquivo(bufferOriginal);
+    // Gerar nome de arquivo no padrão fotos-{nome}-{mes}-{ano}-{id}.webp
+    const nomeArquivo = gerarNomeArquivo(nomeSlug);
 
     // ── 1. Upload do arquivo original (sem marca d'água) ──────────────────────
     // Path: {path}/originais/{hash}.webp — nunca exposto no site
